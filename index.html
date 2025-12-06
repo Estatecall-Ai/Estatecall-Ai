@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateCall AI | The AI Receptionist for Real Estate</title>
+    
+    <!-- Fonts: Outfit for a modern, tech feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#7CCBFF',
+                            lightBlue: '#AEE4FF',
+                            cream: '#FFF4E6',
+                            dark: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        /* Scroll Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Decoration Shapes */
+        .shape-house { clip-path: polygon(50% 0%, 100% 38%, 100% 100%, 0 100%, 0% 38%); }
+        
+        /* Smooth Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #2563EB 0%, #7CCBFF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Flowchart connector lines */
+        .connector-line {
+            background-image: linear-gradient(to bottom, #7CCBFF 50%, transparent 50%);
+            background-size: 2px 20px;
+        }
+
+        /* Phone Screen Sequencing Animations */
+        @keyframes sequence-call {
+            0%, 45% { opacity: 1; z-index: 20; transform: scale(1); }
+            50%, 100% { opacity: 0; z-index: 0; transform: scale(0.95); }
+        }
+        @keyframes sequence-chat {
+            0%, 45% { opacity: 0; z-index: 0; transform: scale(0.95); }
+            50%, 100% { opacity: 1; z-index: 20; transform: scale(1); }
+        }
+
+        .animate-call-screen {
+            animation: sequence-call 8s ease-in-out infinite;
+        }
+        .animate-chat-screen {
+            animation: sequence-chat 8s ease-in-out infinite;
+        }
+
+        /* NEW ANIMATIONS FOR FLOWCHART */
+        @keyframes flow-line {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 100%; }
+        }
+        
+        @keyframes typing-dot {
+            0%, 100% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-3px); opacity: 1; }
+        }
+
+        @keyframes signal-move {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .typing-dot { animation: typing-dot 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        .signal-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: rgba(226, 232, 240, 0.5); /* slate-200 */
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .signal-packet {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, #7CCBFF, transparent);
+            animation: signal-move 3s linear infinite;
+        }
+
+        /* Icon Circle Pulse */
+        .icon-pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid #7CCBFF;
+            opacity: 0;
+            animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+    
+    <script>
+        function openContactModal(planName) {
+            const modal = document.getElementById('contact-modal');
+            const planTitle = document.getElementById('modal-plan-title');
+            const waLink = document.getElementById('modal-wa-link');
+            const emailLink = document.getElementById('modal-email-link');
+            
+            // Set the Plan Name
+            planTitle.innerText = planName + ' Plan';
+            
+            // Update Links with Plan Name
+            waLink.href = `https://wa.me/918527826282?text=I'm%20interested%20in%20the%20${planName}%20Plan`;
+            emailLink.href = `mailto:aggarwalchaitanya73@gmail.com?subject=Inquiry%20regarding%20${planName}%20Plan`;
+            
+            // Show Modal
+            modal.classList.remove('hidden');
+        }
+
+        function closeContactModal() {
+            const modal = document.getElementById('contact-modal');
+            modal.classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('contact-modal');
+            if (event.target == modal) {
+                closeContactModal();
+            }
+        }
+    </script>
+</head>
+<body class="font-sans text-slate-700 bg-white overflow-x-hidden selection:bg-brand-blue selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center text-white">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight text-slate-800">EstateCall AI</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#how-it-works" class="text-slate-600 hover:text-brand-blue transition-colors">How it Works</a>
+                    <a href="#features" class="text-slate-600 hover:text-brand-blue transition-colors">Features</a>
+                    <a href="#demo" class="text-slate-600 hover:text-brand-blue transition-colors">Demo</a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-slate-900 focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-t border-white/20 absolute w-full">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 text-center">
+                <a href="#how-it-works" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-brand-blue hover:bg-white/50">How it Works</a>
+                <a href="#features" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-brand-blue hover:bg-white/50">Features</a>
+                <a href="#demo" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-brand-blue hover:bg-white/50">Demo</a>
+                <a href="https://wa.me/918527826282" class="block px-3 py-2 mt-4 text-brand-blue font-bold">WhatsApp Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1️⃣ HERO SECTION -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden bg-gradient-to-b from-brand-lightBlue/30 via-white to-white">
+        <!-- Floating Abstract Background Elements -->
+        <div class="absolute top-20 left-10 w-32 h-32 bg-brand-blue/10 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
+        <div class="absolute top-40 right-10 w-32 h-32 bg-purple-200/20 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-20 w-32 h-32 bg-brand-cream rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
+
+        <!-- Floating Icons -->
+        <i data-lucide="home" class="absolute top-1/4 left-[10%] w-12 h-12 text-brand-blue/20 animate-float"></i>
+        <i data-lucide="key" class="absolute bottom-1/3 right-[10%] w-10 h-10 text-brand-blue/20 animate-float-delayed"></i>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
+                
+                <!-- Text Content -->
+                <div class="lg:w-1/2 text-center lg:text-left reveal active">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-blue/10 text-blue-600 text-sm font-semibold mb-6 border border-blue-100">
+                        <span class="relative flex h-2 w-2">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                        </span>
+                        AI Receptionist Active 24/7
+                    </div>
+                    <h1 class="text-5xl lg:text-7xl font-bold tracking-tight text-slate-900 mb-6 leading-tight">
+                        Your AI Receptionist for <span class="text-gradient">Real Estate</span>
+                    </h1>
+                    <p class="text-lg text-slate-600 mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+                        Handle calls. Qualify leads. Book appointments automatically. Never miss a potential buyer again.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#demo" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-8 py-4 rounded-full font-semibold text-lg transition-all hover:shadow-lg flex items-center justify-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i> Watch Demo
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Animated Illustration -->
+                <div class="lg:w-1/2 relative reveal active delay-200">
+                    <div class="relative w-full max-w-md mx-auto aspect-[4/5] flex items-center justify-center">
+                        
+                        <!-- Phone Container -->
+                        <div class="relative bg-slate-900 border-[8px] border-slate-900 rounded-[3rem] shadow-2xl w-72 h-[500px] overflow-hidden animate-float">
+                            <!-- Notch -->
+                            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-slate-900 rounded-b-xl z-50"></div>
+                            
+                            <!-- Screen 1: Incoming Call (Visible 0-4s) -->
+                            <div class="absolute inset-0 bg-slate-800 flex flex-col items-center justify-center pt-10 pb-10 animate-call-screen">
+                                <!-- Background Glow -->
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-brand-blue/20 rounded-full blur-3xl animate-pulse"></div>
+                                
+                                <!-- Avatar -->
+                                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-brand-blue to-blue-600 flex items-center justify-center mb-6 shadow-lg shadow-blue-500/30 z-10 animate-[bounce_2s_infinite]">
+                                    <i data-lucide="bot" class="w-12 h-12 text-white"></i>
+                                </div>
+                                <h3 class="text-white text-2xl font-bold mb-2 z-10">EstateCall AI</h3>
+                                <p class="text-brand-lightBlue text-sm mb-16 animate-pulse z-10">Incoming Call...</p>
+                                
+                                <!-- Buttons -->
+                                <div class="flex gap-10 w-full justify-center px-6 mt-auto z-10">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <div class="w-16 h-16 rounded-full bg-red-500/90 flex items-center justify-center text-white shadow-lg backdrop-blur-sm cursor-pointer hover:bg-red-500 transition-colors">
+                                            <i data-lucide="phone-off" class="w-7 h-7"></i>
+                                        </div>
+                                        <span class="text-white text-xs font-medium tracking-wide">Decline</span>
+                                    </div>
+                                    <div class="flex flex-col items-center gap-2">
+                                        <div class="w-16 h-16 rounded-full bg-green-500/90 flex items-center justify-center text-white shadow-lg backdrop-blur-sm cursor-pointer hover:bg-green-500 transition-colors animate-[pulse_1.5s_infinite]">
+                                            <i data-lucide="phone" class="w-7 h-7"></i>
+                                        </div>
+                                        <span class="text-white text-xs font-medium tracking-wide">Accept</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Screen 2: Active Call / Chat (Visible 4-8s) -->
+                            <div class="absolute inset-0 bg-white flex flex-col z-0 animate-chat-screen opacity-0">
+                                <!-- App Header -->
+                                <div class="bg-slate-50 pt-10 pb-4 px-6 border-b border-slate-100 flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-blue to-blue-600 flex items-center justify-center shadow-md">
+                                        <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-slate-800 leading-tight">EstateCall AI</div>
+                                        <div class="text-green-500 text-xs font-medium flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                                            00:01
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Chat Area -->
+                                <div class="flex-1 bg-slate-50/50 p-6 flex flex-col justify-end">
+                                    <!-- AI Message Bubble -->
+                                    <div class="flex gap-3 mb-6 animate-slide-up">
+                                        <div class="w-8 h-8 rounded-full bg-brand-blue/10 flex-shrink-0 flex items-center justify-center">
+                                            <i data-lucide="bot" class="w-4 h-4 text-brand-blue"></i>
+                                        </div>
+                                        <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 max-w-[85%]">
+                                            <p class="text-slate-700 font-medium leading-snug">
+                                                Hello! Thanks for calling. Are you looking to buy or sell a property?
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Waveform Footer -->
+                                <div class="bg-white border-t border-slate-100 p-6">
+                                    <div class="flex items-center justify-center gap-1.5 h-12 bg-slate-50 rounded-2xl">
+                                        <div class="w-1 bg-brand-blue h-3 animate-[bounce_1s_infinite]"></div>
+                                        <div class="w-1 bg-brand-blue h-6 animate-[bounce_1.2s_infinite]"></div>
+                                        <div class="w-1 bg-brand-blue h-4 animate-[bounce_0.8s_infinite]"></div>
+                                        <div class="w-1 bg-brand-blue h-8 animate-[bounce_1.5s_infinite]"></div>
+                                        <div class="w-1 bg-brand-blue h-5 animate-[bounce_0.9s_infinite]"></div>
+                                        <div class="w-1 bg-brand-blue h-3 animate-[bounce_1.1s_infinite]"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Decor: Floating Elements around phone -->
+                        <div class="absolute -right-8 top-32 bg-white/90 backdrop-blur-md p-3 rounded-2xl shadow-xl animate-float-delayed flex items-center gap-3 border border-white/50 z-20">
+                            <div class="bg-green-100 p-2 rounded-lg text-green-600">
+                                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 font-medium">Status</div>
+                                <div class="text-sm font-bold text-slate-800">Lead Qualified</div>
+                            </div>
+                        </div>
+                        
+                        <div class="absolute -left-6 bottom-28 bg-white/90 backdrop-blur-md p-3 rounded-2xl shadow-xl animate-float flex items-center gap-3 border border-white/50 z-20">
+                            <div class="bg-blue-100 p-2 rounded-lg text-brand-blue">
+                                <i data-lucide="calendar" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 font-medium">Action</div>
+                                <div class="text-sm font-bold text-slate-800">Booking Slot</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2️⃣ HOW IT WORKS (Animated Process Flow) -->
+    <section id="how-it-works" class="py-24 bg-brand-cream/50 relative overflow-hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20 reveal">
+                <span class="text-brand-blue font-semibold tracking-wide uppercase text-sm">The Technology</span>
+                <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 mt-2">How Our AI Thinks</h2>
+                <p class="text-slate-600 max-w-lg mx-auto mt-4">A seamless real-time process from the moment the phone rings.</p>
+            </div>
+
+            <div class="relative">
+                <!-- Central Connecting Line -->
+                <div class="signal-line hidden md:block">
+                    <div class="signal-packet"></div>
+                </div>
+
+                <div class="space-y-12 md:space-y-24">
+                    
+                    <!-- Step 1: Incoming Call -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 reveal group">
+                        <!-- Left Content (Desktop) -->
+                        <div class="w-full md:w-5/12 text-center md:text-right order-2 md:order-1">
+                            <h3 class="text-xl font-bold text-slate-900 mb-2">1. Incoming Voice Call</h3>
+                            <p class="text-slate-500 text-sm">The system detects an inbound call instantly. Zero latency pickup.</p>
+                        </div>
+                        
+                        <!-- Icon Center -->
+                        <div class="relative z-10 order-1 md:order-2">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-lg border-4 border-white icon-pulse-ring relative">
+                                <i data-lucide="phone-call" class="w-8 h-8 text-brand-blue animate-[bounce_2s_infinite]"></i>
+                                <!-- Sound Waves -->
+                                <div class="absolute -right-8 top-1/2 -translate-y-1/2 flex gap-1">
+                                    <div class="w-1 h-3 bg-brand-blue/50 rounded-full animate-pulse"></div>
+                                    <div class="w-1 h-5 bg-brand-blue/50 rounded-full animate-pulse delay-75"></div>
+                                    <div class="w-1 h-3 bg-brand-blue/50 rounded-full animate-pulse delay-150"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Spacer (Desktop) -->
+                        <div class="hidden md:block w-5/12 order-3"></div>
+                    </div>
+
+                    <!-- Step 2: Voice to Text -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 reveal delay-100 group">
+                        <!-- Left Spacer (Desktop) -->
+                        <div class="hidden md:block w-5/12 order-1"></div>
+                        
+                        <!-- Icon Center -->
+                        <div class="relative z-10 order-1 md:order-2">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-lg border-4 border-white relative overflow-hidden group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute inset-0 bg-brand-lightBlue/10"></div>
+                                <div class="relative flex items-center gap-2">
+                                    <i data-lucide="mic" class="w-5 h-5 text-slate-400 group-hover:opacity-0 transition-opacity duration-300 absolute left-1/2 -translate-x-1/2"></i>
+                                    <i data-lucide="file-text" class="w-5 h-5 text-brand-blue opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute left-1/2 -translate-x-1/2"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Content (Desktop) -->
+                        <div class="w-full md:w-5/12 text-center md:text-left order-2 md:order-3">
+                            <h3 class="text-xl font-bold text-slate-900 mb-2">2. Voice → Text Conversion</h3>
+                            <p class="text-slate-500 text-sm">Real-time transcription turns spoken audio into precise text data.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: AI Processing -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 reveal delay-200 group">
+                        <!-- Left Content -->
+                        <div class="w-full md:w-5/12 text-center md:text-right order-2 md:order-1">
+                            <h3 class="text-xl font-bold text-slate-900 mb-2">3. AI Understanding</h3>
+                            <p class="text-slate-500 text-sm">Our Neural Engine analyzes intent: Is it a lead? A vendor? A booking request?</p>
+                        </div>
+                        
+                        <!-- Icon Center -->
+                        <div class="relative z-10 order-1 md:order-2">
+                            <div class="w-24 h-24 bg-gradient-to-br from-brand-blue to-blue-600 rounded-full flex items-center justify-center shadow-xl shadow-blue-200 border-4 border-white">
+                                <i data-lucide="brain-circuit" class="w-10 h-10 text-white animate-pulse"></i>
+                            </div>
+                        </div>
+
+                        <!-- Right Spacer -->
+                        <div class="hidden md:block w-5/12 order-3"></div>
+                    </div>
+
+                    <!-- Step 4: Smart Response -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 reveal delay-300 group">
+                        <!-- Left Spacer -->
+                        <div class="hidden md:block w-5/12 order-1"></div>
+                        
+                        <!-- Icon Center -->
+                        <div class="relative z-10 order-1 md:order-2">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-lg border-4 border-white group-hover:border-brand-lightBlue transition-colors">
+                                <div class="bg-brand-cream p-3 rounded-xl rounded-bl-none flex gap-1">
+                                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full typing-dot"></div>
+                                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full typing-dot"></div>
+                                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full typing-dot"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Content -->
+                        <div class="w-full md:w-5/12 text-center md:text-left order-2 md:order-3">
+                            <h3 class="text-xl font-bold text-slate-900 mb-2">4. Smart Response</h3>
+                            <p class="text-slate-500 text-sm">Generates a human-like, context-aware reply in milliseconds.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Action -->
+                    <div class="relative flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 reveal delay-500 group">
+                        <!-- Left Content -->
+                        <div class="w-full md:w-5/12 text-center md:text-right order-2 md:order-1">
+                            <h3 class="text-xl font-bold text-slate-900 mb-2">5. Appointment Booked</h3>
+                            <p class="text-slate-500 text-sm">The AI syncs with your calendar or qualifies the lead instantly.</p>
+                        </div>
+                        
+                        <!-- Icon Center -->
+                        <div class="relative z-10 order-1 md:order-2">
+                            <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
+                                <i data-lucide="calendar-check" class="w-8 h-8 text-green-500"></i>
+                                <div class="absolute top-0 right-0 bg-green-500 rounded-full p-1 animate-bounce">
+                                    <i data-lucide="check" class="w-3 h-3 text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Spacer -->
+                        <div class="hidden md:block w-5/12 order-3"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3️⃣ FEATURES SECTION -->
+    <section id="features" class="py-24 bg-white relative overflow-hidden">
+        <!-- Background Decor -->
+        <i data-lucide="home" class="absolute top-10 right-0 w-64 h-64 text-slate-50 opacity-50 -z-10 rotate-12"></i>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-brand-blue font-semibold tracking-wide uppercase text-sm">Features</span>
+                <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 mt-2">Built for Real Estate Success</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 rounded-2xl hover:shadow-xl transition-all duration-300 group hover:-translate-y-2 reveal border-t-4 border-t-brand-blue/50">
+                    <div class="bg-brand-lightBlue/20 w-12 h-12 rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="clock" class="text-brand-blue w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">24/7 Handling</h3>
+                    <p class="text-slate-500 leading-relaxed">Sleep soundly while AI handles late-night inquiries and weekend rush hours.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 rounded-2xl hover:shadow-xl transition-all duration-300 group hover:-translate-y-2 reveal border-t-4 border-t-brand-blue/50 delay-100">
+                    <div class="bg-brand-lightBlue/20 w-12 h-12 rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="filter" class="text-brand-blue w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Smart Qualification</h3>
+                    <p class="text-slate-500 leading-relaxed">AI asks budget, location, and timeline to prioritize hot leads for you.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 rounded-2xl hover:shadow-xl transition-all duration-300 group hover:-translate-y-2 reveal border-t-4 border-t-brand-blue/50 delay-200">
+                    <div class="bg-brand-lightBlue/20 w-12 h-12 rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="calendar-check" class="text-brand-blue w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Auto Booking</h3>
+                    <p class="text-slate-500 leading-relaxed">Integrated with Google Calendar & Outlook. Appointments land directly in your schedule.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4️⃣ WHY CHOOSE US (Comparison) -->
+    <section class="py-24 bg-brand-cream relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-3xl lg:text-4xl font-bold text-slate-900">Why Top Agents Switch</h2>
+            </div>
+
+            <div class="glass rounded-3xl overflow-hidden shadow-2xl reveal">
+                <div class="grid grid-cols-3 bg-brand-blue/10 p-4 font-bold text-slate-800 border-b border-white/20">
+                    <div class="col-span-1">Feature</div>
+                    <div class="col-span-1 text-center text-slate-400">Human Assistant</div>
+                    <div class="col-span-1 text-center text-brand-blue">EstateCall AI</div>
+                </div>
+
+                <!-- Row 1 -->
+                <div class="grid grid-cols-3 p-6 border-b border-white/40 items-center hover:bg-white/20 transition-colors">
+                    <div class="col-span-1 font-medium text-slate-700 text-sm sm:text-base">Availability</div>
+                    <div class="col-span-1 flex justify-center"><span class="text-slate-500 text-sm">9 AM - 5 PM</span></div>
+                    <div class="col-span-1 flex justify-center text-brand-blue font-bold flex items-center gap-2">
+                        <i data-lucide="infinity" class="w-5 h-5"></i> 24/7
+                    </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="grid grid-cols-3 p-6 border-b border-white/40 items-center hover:bg-white/20 transition-colors">
+                    <div class="col-span-1 font-medium text-slate-700 text-sm sm:text-base">Response Time</div>
+                    <div class="col-span-1 flex justify-center"><span class="text-slate-500 text-sm">Hours/Missed</span></div>
+                    <div class="col-span-1 flex justify-center text-green-500 font-bold flex items-center gap-2">
+                        <i data-lucide="zap" class="w-5 h-5"></i> Instant
+                    </div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="grid grid-cols-3 p-6 border-b border-white/40 items-center hover:bg-white/20 transition-colors">
+                    <div class="col-span-1 font-medium text-slate-700 text-sm sm:text-base">Scalability</div>
+                    <div class="col-span-1 flex justify-center"><i data-lucide="x" class="text-red-400 w-5 h-5"></i></div>
+                    <div class="col-span-1 flex justify-center"><div class="bg-green-100 text-green-600 rounded-full p-1"><i data-lucide="check" class="w-4 h-4"></i></div></div>
+                </div>
+
+                <!-- Row 4 -->
+                <div class="grid grid-cols-3 p-6 items-center hover:bg-white/20 transition-colors">
+                    <div class="col-span-1 font-medium text-slate-700 text-sm sm:text-base">Cost</div>
+                    <div class="col-span-1 flex justify-center"><span class="text-slate-500 text-sm">$$$ Salary</span></div>
+                    <div class="col-span-1 flex justify-center text-brand-blue font-bold text-sm">Fraction of cost</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7️⃣ DEMO SECTION -->
+    <section id="demo" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="reveal">
+                    <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 mb-6">See It In Action</h2>
+                    <p class="text-lg text-slate-600 mb-8">
+                        Experience how seamless the conversation flows. The AI sounds natural, understands context, and handles objections politely.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-brand-cream p-2 rounded-lg text-brand-blue"><i data-lucide="mic" class="w-5 h-5"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Natural Voice</h4>
+                                <p class="text-slate-500 text-sm">Human-like intonation and pausing.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="bg-brand-cream p-2 rounded-lg text-brand-blue"><i data-lucide="brain-circuit" class="w-5 h-5"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Context Aware</h4>
+                                <p class="text-slate-500 text-sm">Remembers details from the start of the call.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reveal relative">
+                    <!-- Stylized Chat/Audio Visualization -->
+                    <div class="bg-slate-900 rounded-3xl p-6 shadow-2xl relative overflow-hidden border border-slate-700 min-h-[400px] flex flex-col">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center">
+                                    <i data-lucide="bot" class="text-white w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium">EstateCall Assistant</div>
+                                    <div class="text-green-400 text-xs flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> Active Call
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-slate-400 text-sm">00:42</div>
+                        </div>
+
+                        <!-- Conversation Flow -->
+                        <div class="space-y-4 flex-1">
+                            <!-- User Msg -->
+                            <div class="flex gap-3">
+                                <div class="bg-slate-800 p-3 rounded-2xl rounded-tl-none text-slate-300 text-sm w-3/4">
+                                    Hi, I saw a sign for the property on Oak Street. Is it still available?
+                                </div>
+                            </div>
+                             <!-- AI Msg -->
+                             <div class="flex gap-3 justify-end">
+                                <div class="bg-brand-blue p-3 rounded-2xl rounded-tr-none text-white text-sm w-3/4 shadow-lg shadow-blue-500/20">
+                                    Yes, it is! It's a beautiful 4-bedroom home. Are you looking to move in soon?
+                                </div>
+                            </div>
+                            <!-- Audio Wave Animation -->
+                            <div class="absolute bottom-6 left-6 right-6">
+                                <div class="flex items-center justify-center gap-1 h-12">
+                                    <div class="w-1 bg-brand-blue h-4 rounded-full animate-[bounce_1s_infinite]"></div>
+                                    <div class="w-1 bg-brand-blue h-8 rounded-full animate-[bounce_1.2s_infinite]"></div>
+                                    <div class="w-1 bg-brand-blue h-6 rounded-full animate-[bounce_0.8s_infinite]"></div>
+                                    <div class="w-1 bg-brand-blue h-10 rounded-full animate-[bounce_1.5s_infinite]"></div>
+                                    <div class="w-1 bg-brand-blue h-5 rounded-full animate-[bounce_0.9s_infinite]"></div>
+                                    <div class="w-1 bg-brand-blue h-3 rounded-full animate-[bounce_1.1s_infinite]"></div>
+                                </div>
+                                <div class="text-center text-slate-500 text-xs mt-2">AI Speaking...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Decor element -->
+                    <div class="absolute -z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-brand-blue/20 blur-3xl rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5️⃣ TESTIMONIALS -->
+    <section class="py-24 bg-brand-cream/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center text-slate-900 mb-12 reveal">Trusted by Modern Agents</h2>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-2xl shadow-md reveal hover:-translate-y-1 transition-transform">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="text-yellow-400 flex"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                    </div>
+                    <p class="text-slate-600 mb-6 italic">"I used to miss 3-4 calls a day while showing houses. EstateCall books them automatically now. Game changer."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-slate-200 rounded-full overflow-hidden">
+                             <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" alt="Agent">
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900">Sarah Jenkins</div>
+                            <div class="text-xs text-slate-500">Luxury Realty</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-brand-blue/10 p-6 rounded-2xl shadow-md reveal delay-100 hover:-translate-y-1 transition-transform border border-brand-blue/20">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="text-yellow-400 flex"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                    </div>
+                    <p class="text-slate-600 mb-6 italic">"The lead qualification is surprisingly accurate. I only talk to serious buyers now."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-slate-200 rounded-full overflow-hidden">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mike" alt="Agent">
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900">Mike Ross</div>
+                            <div class="text-xs text-slate-500">Urban Estates</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-2xl shadow-md reveal delay-200 hover:-translate-y-1 transition-transform">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="text-yellow-400 flex"><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i><i data-lucide="star" class="w-4 h-4 fill-current"></i></div>
+                    </div>
+                    <p class="text-slate-600 mb-6 italic">"Setup was incredibly easy. I was live in 10 minutes. My ROI has been massive."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-slate-200 rounded-full overflow-hidden">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Elena" alt="Agent">
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900">Elena Rodriguez</div>
+                            <div class="text-xs text-slate-500">Prime Properties</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6️⃣ PRICING SECTION -->
+    <section class="py-24 relative overflow-hidden bg-brand-cream">
+        <!-- Background Decor -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div class="absolute top-20 -left-10 w-72 h-72 bg-brand-blue/10 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
+            <div class="absolute bottom-20 -right-10 w-72 h-72 bg-purple-200/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
+            
+            <!-- Floating Icons -->
+            <i data-lucide="key" class="absolute top-1/4 right-[10%] w-16 h-16 text-brand-blue/10 animate-float rotate-45"></i>
+            <i data-lucide="home" class="absolute bottom-1/3 left-[5%] w-20 h-20 text-brand-blue/10 animate-float-delayed -rotate-12"></i>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 mb-4">Simple, Transparent Pricing</h2>
+                <p class="text-slate-600 max-w-lg mx-auto">Choose the perfect plan for your agency size. No hidden fees.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                
+                <!-- Plan 1: Starter -->
+                <div class="glass bg-white/60 p-8 rounded-3xl shadow-lg border border-white/50 reveal hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 relative group">
+                    <div class="mb-6">
+                        <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-brand-blue mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="sprout" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Starter</h3>
+                        <p class="text-sm text-slate-500 mt-2">Perfect for solo agents.</p>
+                    </div>
+                    <div class="mb-8">
+                        <span class="text-2xl font-bold text-slate-900">Contact for Price</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 flex-shrink-0"></i> 24/7 AI Receptionist
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 flex-shrink-0"></i> 100 Calls / month
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 flex-shrink-0"></i> Appointment Booking
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-green-500 flex-shrink-0"></i> Basic Lead Qualification
+                        </li>
+                    </ul>
+                    <button onclick="openContactModal('Starter')" class="block w-full py-3 px-6 text-center rounded-xl bg-white border-2 border-slate-100 text-slate-700 font-bold hover:border-brand-blue hover:text-brand-blue transition-colors cursor-pointer">
+                        Get Started
+                    </button>
+                </div>
+
+                <!-- Plan 2: Professional (Popular) -->
+                <div class="glass bg-white p-8 rounded-3xl shadow-xl border-2 border-brand-blue/30 reveal delay-100 hover:-translate-y-3 hover:shadow-brand-blue/20 transition-all duration-300 relative md:-mt-4 z-10">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-brand-blue text-white px-4 py-1 rounded-full text-xs font-bold tracking-wide shadow-lg">
+                        MOST POPULAR
+                    </div>
+                    <div class="mb-6">
+                        <div class="w-12 h-12 bg-brand-blue text-white rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-200">
+                            <i data-lucide="zap" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Professional</h3>
+                        <p class="text-sm text-slate-500 mt-2">For growing teams.</p>
+                    </div>
+                    <div class="mb-8">
+                        <span class="text-3xl font-bold text-slate-900">Contact for Price</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-sm text-slate-700 font-medium">
+                            <div class="bg-green-100 rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div> 24/7 AI Receptionist
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700 font-medium">
+                            <div class="bg-green-100 rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div> 300 Calls / month
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700 font-medium">
+                            <div class="bg-green-100 rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div> Advanced Lead Qualification
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700 font-medium">
+                            <div class="bg-green-100 rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div> Appointment Booking
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-700 font-medium">
+                            <div class="bg-green-100 rounded-full p-0.5"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div> CRM Integration
+                        </li>
+                    </ul>
+                    <button onclick="openContactModal('Professional')" class="block w-full py-4 px-6 text-center rounded-xl bg-gradient-to-r from-brand-blue to-blue-500 text-white font-bold hover:shadow-lg hover:shadow-blue-300 transition-all transform hover:scale-[1.02] cursor-pointer">
+                        Choose Professional
+                    </button>
+                </div>
+
+                <!-- Plan 3: Enterprise -->
+                <div class="glass bg-white/60 p-8 rounded-3xl shadow-lg border border-white/50 reveal delay-200 hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 relative group">
+                    <div class="mb-6">
+                        <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600 mb-4 group-hover:scale-110 transition-transform">
+                            <i data-lucide="building-2" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Enterprise</h3>
+                        <p class="text-sm text-slate-500 mt-2">For large agencies.</p>
+                    </div>
+                    <div class="mb-8">
+                        <span class="text-4xl font-bold text-slate-900">Custom</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-brand-blue flex-shrink-0"></i> Unlimited Calls
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-brand-blue flex-shrink-0"></i> Custom Workflows
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-brand-blue flex-shrink-0"></i> Multi-Agent Support
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-brand-blue flex-shrink-0"></i> Priority Support
+                        </li>
+                    </ul>
+                    <button onclick="openContactModal('Enterprise')" class="block w-full py-3 px-6 text-center rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 transition-colors cursor-pointer">
+                        Contact Sales
+                    </button>
+                </div>
+
+            </div>
+            
+            <div class="mt-12 text-center text-slate-500 text-sm reveal">
+                Need help choosing? <a href="mailto:aggarwalchaitanya73@gmail.com" class="text-brand-blue hover:underline">Email us at aggarwalchaitanya73@gmail.com</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT MODAL -->
+    <div id="contact-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 relative animate-[slide-up_0.3s_ease-out]">
+            <button onclick="closeContactModal()" class="absolute top-4 right-4 p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-brand-blue/10 rounded-2xl flex items-center justify-center text-brand-blue mx-auto mb-4">
+                    <i data-lucide="message-circle" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2">Connect With Us</h3>
+                <p class="text-slate-500">You selected the <span id="modal-plan-title" class="font-bold text-brand-blue">Starter Plan</span>.</p>
+                <p class="text-sm text-slate-500 mt-1">Choose your preferred contact method:</p>
+            </div>
+
+            <div class="space-y-4">
+                <a id="modal-wa-link" href="#" target="_blank" class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-green-500 hover:bg-green-50 transition-all group">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 group-hover:scale-110 transition-transform">
+                        <i data-lucide="message-circle" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <div class="font-bold text-slate-900">WhatsApp</div>
+                        <div class="text-sm text-slate-500">+91 85278 26282</div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 ml-auto text-slate-300 group-hover:text-green-500"></i>
+                </a>
+
+                <a id="modal-email-link" href="#" class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-brand-blue hover:bg-blue-50 transition-all group">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-brand-blue group-hover:scale-110 transition-transform">
+                        <i data-lucide="mail" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-left">
+                        <div class="font-bold text-slate-900">Email</div>
+                        <div class="text-xs text-slate-500 break-all">aggarwalchaitanya73@gmail.com</div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 ml-auto text-slate-300 group-hover:text-brand-blue"></i>
+                </a>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="closeContactModal()" class="text-slate-400 text-sm hover:text-slate-600 font-medium">Maybe later</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8️⃣ FOOTER -->
+    <footer class="bg-white border-t border-slate-100 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-6">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center text-white">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-bold text-xl text-slate-800">EstateCall AI</span>
+                </div>
+                
+                <div class="flex flex-col md:flex-row items-center gap-6 text-slate-500 text-sm">
+                    <a href="#" class="hover:text-brand-blue transition-colors">Home</a>
+                    <a href="#features" class="hover:text-brand-blue transition-colors">Features</a>
+                    <a href="#demo" class="hover:text-brand-blue transition-colors">Demo</a>
+                    <a href="https://wa.me/918527826282" class="hover:text-brand-blue transition-colors">WhatsApp</a>
+                    <a href="mailto:aggarwalchaitanya73@gmail.com" class="hover:text-brand-blue transition-colors flex items-center gap-2 bg-slate-50 px-3 py-1 rounded-full border border-slate-100">
+                        <i data-lucide="mail" class="w-3 h-3"></i> aggarwalchaitanya73@gmail.com
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center text-slate-400 text-sm">
+                <p>&copy; 2023 EstateCall AI. All rights reserved.</p>
+                <div class="flex items-center gap-2 mt-4 md:mt-0 opacity-50">
+                    <!-- Simple waveform graphic -->
+                    <div class="flex gap-1 h-4 items-end">
+                        <div class="w-1 bg-brand-blue h-2"></div>
+                        <div class="w-1 bg-brand-blue h-4"></div>
+                        <div class="w-1 bg-brand-blue h-3"></div>
+                        <div class="w-1 bg-brand-blue h-2"></div>
+                    </div>
+                    <span>Designed for Realtors</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Scroll Reveal Animation
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on click
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-sm');
+                nav.classList.replace('bg-opacity-0', 'glass');
+            }
+        });
+    </script>
+</body>
+</html>
+
